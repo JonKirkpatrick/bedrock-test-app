@@ -31,6 +31,22 @@ def read_text(*parts: str) -> str:
 
 
 @contextmanager
+def resources_directory() -> Iterator[Path]:
+    """Yield a filesystem directory for all packaged runtime resources."""
+    resources = resource()
+    if isinstance(resources, Path):
+        if not resources.is_dir():
+            raise RuntimeError("Runtime resources are not a directory")
+        yield resources
+        return
+
+    with TemporaryDirectory(prefix=f"{__package__}-resources-") as temporary:
+        destination = Path(temporary) / RESOURCE_DIRECTORY
+        _copy_directory(resources, destination)
+        yield destination
+
+
+@contextmanager
 def frontend_directory() -> Iterator[Path]:
     """Yield a filesystem directory for the packaged frontend."""
     frontend = resource("frontend")
@@ -51,7 +67,7 @@ def _copy_directory(source: Traversable, destination: Path) -> None:
     try:
         entries = list(source.iterdir())
     except (FileNotFoundError, NotADirectoryError) as exc:
-        raise RuntimeError("Runtime frontend resource is missing") from exc
+        raise RuntimeError("Runtime resource directory is missing") from exc
 
     for entry in entries:
         target = destination / entry.name

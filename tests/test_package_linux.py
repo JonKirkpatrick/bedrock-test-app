@@ -7,7 +7,6 @@ from zipfile import ZipFile
 
 import pytest
 
-from scripts.initialize import InitConfig, initialize
 from scripts.package_common import load_config, render_entry
 from scripts.package_linux import (
     check_linux_prerequisites,
@@ -45,7 +44,7 @@ def test_dry_run_generates_valid_linux_spec_without_writing(tmp_path, capsys):
     compile(render_spec(plan.config, plan.entry_path), str(plan.spec_path), "exec")
     assert main(["--root", str(root), "--dry-run"]) == 0
     output = json.loads(capsys.readouterr().out)
-    assert output["artifact"].endswith("dist/linux/bedrock")
+    assert output["artifact"].endswith("dist/linux/resume-builder")
     assert output["archive"] is None
 
 
@@ -72,43 +71,17 @@ def test_non_linux_build_fails_before_writing(monkeypatch, tmp_path):
     assert not (root / "build" / "pyinstaller-linux").exists()
 
 
-def test_packager_follows_initialized_package_identity(tmp_path):
-    root = tmp_path / "derived"
-    shutil.copytree(
-        REPOSITORY,
-        root,
-        ignore=shutil.ignore_patterns(
-            ".git",
-            ".pytest_cache",
-            ".venv",
-            "__pycache__",
-            "*.egg-info",
-            "build",
-            "dist",
-        ),
-    )
-    initialize(
-        root,
-        InitConfig(
-            app_name="Forma",
-            app_id="forma-app",
-            description="A derived application",
-            package="forma",
-            distribution="forma-distribution",
-            executable="forma-app",
-        ),
-    )
-
-    config = load_config(root)
+def test_packager_follows_initialized_package_identity():
+    config = load_config(REPOSITORY)
     plan = linux_build_plan(config)
 
-    assert config.package == "forma"
-    assert plan.artifact_path.name == "forma-app"
-    assert "collect_all('forma')" in render_spec(config, plan.entry_path)
+    assert config.package == "resume_builder"
+    assert plan.artifact_path.name == "resume-builder"
+    assert "collect_all('resume_builder')" in render_spec(config, plan.entry_path)
     assert '"icons": ["Adwaita"]' in render_spec(config, plan.entry_path)
     assert '"themes": ["Adwaita"]' in render_spec(config, plan.entry_path)
     assert render_entry(config) == (
-        "from forma.desktop.launcher import main\n\nraise SystemExit(main())\n"
+        "from resume_builder.desktop.launcher import main\n\nraise SystemExit(main())\n"
     )
 
 

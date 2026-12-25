@@ -6,22 +6,21 @@ from pathlib import Path
 from tarfile import open as open_tar
 from zipfile import ZipFile
 
-from scripts.initialize import InitConfig, initialize
-
 REPOSITORY = Path(__file__).resolve().parents[1]
-PACKAGE_NAME = "bedrock"
+PACKAGE_NAME = "resume_builder"
 REQUIRED_RUNTIME_PATHS = {
-    "bedrock/backend/app.py",
-    "bedrock/config.py",
-    "bedrock/desktop/launcher.py",
-    "bedrock/identity.py",
-    "bedrock/paths.py",
-    "bedrock/runtime_resources.py",
-    "bedrock/resources/identity.toml",
-    "bedrock/resources/frontend/index.html",
-    "bedrock/resources/frontend/assets/api.js",
-    "bedrock/resources/frontend/assets/app.js",
-    "bedrock/resources/frontend/assets/styles.css",
+    "resume_builder/backend/app.py",
+    "resume_builder/config.py",
+    "resume_builder/desktop/launcher.py",
+    "resume_builder/identity.py",
+    "resume_builder/paths.py",
+    "resume_builder/runtime_resources.py",
+    "resume_builder/resources/identity.toml",
+    "resume_builder/resources/examples/starter/profile.yaml",
+    "resume_builder/resources/examples/starter/resume-bucket.yaml",
+    "resume_builder/resources/frontend/index.html",
+    "resume_builder/resources/frontend/assets/app.js",
+    "resume_builder/resources/frontend/assets/styles.css",
 }
 SDIST_PROJECT_FILES = {
     "LICENSE",
@@ -100,9 +99,9 @@ def test_distributions_contain_complete_runtime_package(tmp_path):
         assert wheel_modules == expected_modules
         wheel_runtime_files = {path for path in wheel_paths if path.startswith(f"{PACKAGE_NAME}/")}
         assert wheel_runtime_files == expected_runtime_files
-        assert "bedrock/__init__.py" in wheel_paths
+        assert f"{PACKAGE_NAME}/__init__.py" in wheel_paths
         assert not any(
-            path.startswith(("bedrock/tests/", "tests/", "docs/")) for path in wheel_paths
+            path.startswith((f"{PACKAGE_NAME}/tests/", "tests/", "docs/")) for path in wheel_paths
         )
         assert not any("/.bedrock/" in path or path.endswith("/.bedrock") for path in wheel_paths)
         entry_point_files = [
@@ -110,7 +109,7 @@ def test_distributions_contain_complete_runtime_package(tmp_path):
         ]
         assert len(entry_point_files) == 1
         entry_points = wheel.read(entry_point_files[0]).decode("utf-8")
-        assert "bedrock = bedrock.desktop.launcher:main" in entry_points
+        assert "resume-builder = resume_builder.desktop.launcher:main" in entry_points
 
     with open_tar(source_distribution_path, "r:gz") as source_distribution:
         source_paths = _archive_paths(source_distribution)
@@ -142,7 +141,7 @@ def test_distributions_contain_complete_runtime_package(tmp_path):
         )
 
 
-def test_initialized_distribution_discovers_renamed_package_and_nested_resources(tmp_path):
+def test_distribution_discovers_nested_application_resources(tmp_path):
     project = tmp_path / "derived"
     shutil.copytree(
         REPOSITORY,
@@ -157,17 +156,15 @@ def test_initialized_distribution_discovers_renamed_package_and_nested_resources
             "dist",
         ),
     )
-    config = InitConfig(
-        app_name="Forma",
-        app_id="forma",
-        description="A derived application",
-        package="forma",
-        distribution="forma-distribution",
-        executable="forma-app",
-    )
-    initialize(project, config)
     nested_asset = (
-        project / "src" / "forma" / "resources" / "frontend" / "assets" / "images" / "mark.txt"
+        project
+        / "src"
+        / "resume_builder"
+        / "resources"
+        / "frontend"
+        / "assets"
+        / "images"
+        / "mark.txt"
     )
     nested_asset.parent.mkdir()
     nested_asset.write_text("derived asset\n", encoding="utf-8")
@@ -176,14 +173,14 @@ def test_initialized_distribution_discovers_renamed_package_and_nested_resources
 
     with ZipFile(wheel_path) as wheel:
         wheel_paths = set(wheel.namelist())
-        assert "forma/__init__.py" in wheel_paths
-        assert "forma/resources/identity.toml" in wheel_paths
-        assert "forma/resources/frontend/index.html" in wheel_paths
-        assert "forma/resources/frontend/assets/images/mark.txt" in wheel_paths
-        assert not any(path.startswith("bedrock/") for path in wheel_paths)
+        assert "resume_builder/__init__.py" in wheel_paths
+        assert "resume_builder/resources/identity.toml" in wheel_paths
+        assert "resume_builder/resources/frontend/index.html" in wheel_paths
+        assert "resume_builder/resources/frontend/assets/images/mark.txt" in wheel_paths
         entry_point_path = next(
             path for path in wheel_paths if path.endswith(".dist-info/entry_points.txt")
         )
-        assert "forma-app = forma.desktop.launcher:main" in wheel.read(entry_point_path).decode(
-            "utf-8"
+        assert (
+            "resume-builder = resume_builder.desktop.launcher:main"
+            in wheel.read(entry_point_path).decode("utf-8")
         )

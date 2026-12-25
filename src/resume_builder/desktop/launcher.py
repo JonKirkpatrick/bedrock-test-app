@@ -22,9 +22,9 @@ from urllib.request import urlopen
 import uvicorn
 import webview
 
-from bedrock.backend.app import create_app
-from bedrock.config import Settings
-from bedrock.paths import AppPaths
+from resume_builder.backend.app import create_app
+from resume_builder.config import Settings
+from resume_builder.paths import AppPaths
 
 logger = logging.getLogger(__name__)
 
@@ -215,8 +215,8 @@ def _monitor_server(
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """Run Bedrock, or print resolved application paths for development."""
-    parser = argparse.ArgumentParser(description="Run the Bedrock desktop application.")
+    """Run Resume Builder, or print resolved application paths for development."""
+    parser = argparse.ArgumentParser(description="Run the Resume Builder desktop application.")
     parser.add_argument(
         "--show-paths",
         action="store_true",

@@ -1,7 +1,7 @@
 from zipfile import Path as ZipPath
 from zipfile import ZipFile
 
-from bedrock import runtime_resources
+from resume_builder import runtime_resources
 
 
 def test_frontend_directory_materializes_non_filesystem_resources(tmp_path, monkeypatch):

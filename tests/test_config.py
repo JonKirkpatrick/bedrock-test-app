@@ -1,8 +1,8 @@
 import pytest
 
-from bedrock.config import Settings
-from bedrock.identity import ApplicationIdentity, load_identity
-from bedrock.runtime_resources import resource
+from resume_builder.config import Settings
+from resume_builder.identity import ApplicationIdentity, load_identity
+from resume_builder.runtime_resources import resource
 
 
 def test_loads_authoritative_identity():
@@ -21,7 +21,7 @@ def test_authoritative_identity_is_a_package_resource():
     identity_resource = resource("identity.toml")
 
     assert identity_resource.is_file()
-    assert load_identity().package == "bedrock"
+    assert load_identity().package == "resume_builder"
 
 
 def test_settings_use_authoritative_identity(monkeypatch):

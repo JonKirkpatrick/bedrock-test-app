@@ -6,7 +6,7 @@ import math
 import os
 from dataclasses import dataclass, field
 
-from bedrock.identity import ApplicationIdentity, load_identity
+from resume_builder.identity import ApplicationIdentity, load_identity
 
 DEFAULT_WINDOW_WIDTH = 1280
 DEFAULT_WINDOW_HEIGHT = 800

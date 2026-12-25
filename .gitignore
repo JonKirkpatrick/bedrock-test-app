@@ -15,6 +15,11 @@ dist/
 data/
 logs/
 private_migration_artifacts/
+local/
+content.ini
+content.toml
+saved_resumes/
+resume-build/
 .cache/
 *.log
 .env

@@ -7,7 +7,7 @@ import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 
-from bedrock.runtime_resources import read_text
+from resume_builder.runtime_resources import read_text
 
 
 @dataclass(frozen=True, slots=True)

@@ -1,0 +1,11 @@
+# Authoritative application identity. Updated only by initialization or rebranding.
+
+[application]
+name = "Resume Builder"
+id = "resume-builder"
+description = "A local desktop resume builder for matching, previewing, and exporting resumes"
+
+[python]
+package = "resume_builder"
+distribution = "resume-builder"
+executable = "resume-builder"

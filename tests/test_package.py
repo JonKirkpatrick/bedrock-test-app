@@ -1,11 +1,9 @@
 import json
 import os
-import shutil
 import subprocess
 import sys
 from pathlib import Path
 
-from scripts.initialize import InitConfig, initialize
 from scripts.package import main
 
 REPOSITORY = Path(__file__).resolve().parents[1]
@@ -60,42 +58,17 @@ def test_rejects_unsupported_current_platform(monkeypatch, capsys):
 
 
 def test_initialized_project_invokes_common_packaging_command(tmp_path):
-    root = tmp_path / "derived"
-    shutil.copytree(
-        REPOSITORY,
-        root,
-        ignore=shutil.ignore_patterns(
-            ".git",
-            ".pytest_cache",
-            ".venv",
-            "__pycache__",
-            "*.egg-info",
-            "build",
-            "dist",
-        ),
-    )
-    initialize(
-        root,
-        InitConfig(
-            app_name="Forma",
-            app_id="forma-app",
-            description="A derived application",
-            package="forma",
-            distribution="forma-distribution",
-            executable="forma-app",
-        ),
-    )
     environment = os.environ.copy()
     environment.pop("PYTHONPATH", None)
 
     result = subprocess.run(
         [
             sys.executable,
-            str(root / "scripts" / "package.py"),
+            str(REPOSITORY / "scripts" / "package.py"),
             "--platform",
             "linux",
             "--root",
-            str(root),
+            str(REPOSITORY),
             "--dry-run",
         ],
         cwd=tmp_path,
@@ -107,6 +80,6 @@ def test_initialized_project_invokes_common_packaging_command(tmp_path):
 
     assert result.returncode == 0, result.stdout + result.stderr
     output = json.loads(result.stdout)
-    assert output["application"] == "Forma"
-    assert output["package"] == "forma"
-    assert output["artifact"].endswith("dist/linux/forma-app")
+    assert output["application"] == "Resume Builder"
+    assert output["package"] == "resume_builder"
+    assert output["artifact"].endswith("dist/linux/resume-builder")

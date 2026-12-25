@@ -1,6 +1,6 @@
 # Packaging Plan and Requirements
 
-> **Status:** Stages 0–7 complete; Stage 8 second-application validation next
+> **Status:** Stages 0–7 complete; Stage 8 Linux validation complete in Resume Builder, macOS unexercised
 > **Last updated:** 2026-12-25
 > **Scope:** Native application distribution for applications created from the Bedrock template
 
@@ -522,7 +522,7 @@ The first unrestricted GTK hook collection produced a 396 MB bundle and 196 MB Z
 
 Stage 7 adds `python scripts/package.py` as the ordinary developer-facing command. It selects the current operating system, supports dry-run plan inspection, forwards macOS icon configuration and Linux archive creation only to the relevant backend, and reads the same established identity and project metadata as the platform implementations. The common command was executed end-to-end on Linux and produced the verified one-directory artifact and versioned ZIP. A disposable initialized project can invoke the command without editing generic packaging code and produces a plan for its renamed package and executable.
 
-**Stage 7 validation completed 2026-12-25:** The full automated suite, lint, and formatting checks pass in CI-compatible conditions. Linux prerequisite checks are validated deterministically without requiring PyGObject, GTK, or WebKitGTK in the ordinary GitHub Actions test environment; real packaging still fails clearly and immediately when those native build prerequisites are absent. Stage 8 is intentionally deferred to a separate repository and derived application.
+**Stage 7 validation completed 2026-12-25:** The full automated suite, lint, and formatting checks pass in CI-compatible conditions. Linux prerequisite checks are validated deterministically without requiring PyGObject, GTK, or WebKitGTK in the ordinary GitHub Actions test environment; real packaging still fails clearly and immediately when those native build prerequisites are absent.
 
 ### Stage 8 — Validate the template against a second derived application
 
@@ -540,6 +540,17 @@ Stage 7 adds `python scripts/package.py` as the ordinary developer-facing comman
 - Any necessary customization is documented and does not require a Bedrock-specific fork.
 
 **Risk control:** Keep the second application small and purpose-built as a validation fixture. Do not let its domain functionality expand the packaging scope.
+
+**Stage 8 Linux validation completed 2026-12-25 in this repository:** Resume
+Builder is the second, meaningfully different application. It added PyYAML,
+pypdf, two packaged YAML resources, a larger domain/backend, and a full browser
+UI. The common `python scripts/package.py --archive` workflow produced a
+134 MB one-directory artifact and 53 MB archive without changing generic
+packaging code. The copied artifact launched outside the checkout, loaded its
+packaged frontend and starter data, compiled a real PDF, and shut down normally.
+This result is specific to Ubuntu 26.04 x86-64/glibc 2.43. The macOS half of
+Stage 8 remains unexercised because this validation host is Linux; see
+`VALIDATION_REPORT.md`.
 
 ### Stage 9 — Harden builds and prepare distribution
 

@@ -1,0 +1,16 @@
+fonts:
+  main: "Latin Modern Sans"
+  display: "Latin Modern Roman"
+contact:
+  name: "Rincewind"
+  wordmark_prefix: "RW"
+  wordmark_accent: "."
+  tagline: "INCIDENT AVOIDANCE / DISTRIBUTED RELOCATION / LEGACY SYSTEMS"
+  location: "Ankh-Morpork, Sto Plains"
+  phone: "(555) 019-7331"
+  email: "rincewind@unseen.edu.am"
+  links:
+    - label: "Faculty Directory"
+      url: "https://unseen.edu.am/faculty/rincewind"
+    - label: "Field Notes"
+      url: "https://octavo-archive.org/rincewind"

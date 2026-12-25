@@ -1,0 +1,172 @@
+version: 1
+
+presets:
+  evasion:
+    label: "Rapid Evasion & Survival"
+    summary_id: "sum-evasion"
+    section_ids: ["sec-experience", "sec-projects", "sec-education"]
+    entry_ids: ["exp-unseen-prof", "exp-patrician-envoy", "proj-octavo-containment", "edu-unseen"]
+    bullet_ids:
+      - "unseen-b1"
+      - "unseen-b2"
+      - "envoy-b1"
+      - "envoy-b2"
+      - "octavo-b1"
+      - "edu-b1"
+  systems:
+    label: "Arcane & Distributed Systems"
+    summary_id: "sum-systems"
+    section_ids: ["sec-projects", "sec-experience", "sec-education"]
+    entry_ids: ["proj-luggage-mesh", "proj-octavo-containment", "exp-unseen-prof", "edu-unseen"]
+    bullet_ids:
+      - "luggage-b1"
+      - "luggage-b2"
+      - "octavo-b1"
+      - "octavo-b2"
+      - "unseen-b1"
+      - "edu-b1"
+
+summaries:
+  - id: "sum-evasion"
+    tags: ["incident response", "risk management", "distributed systems", "logistics", "languages"]
+    text: >-
+      Wizzard and reluctant field operative with decades of production experience in
+      high-velocity threat evasion, cross-continent incident survival, and multilingual
+      de-escalation across unstable magical environments.
+  - id: "sum-systems"
+    tags: ["distributed systems", "python", "c++", "legacy systems", "storage", "kubernetes"]
+    text: >-
+      Systems generalist specializing in stateful autonomous storage, legacy spellbook
+      runtime containment, and zero-downtime retreat architectures under extreme load.
+
+sections:
+  - id: "sec-experience"
+    title: "Experience"
+    kind: "entries"
+    tags: ["operations", "field work", "leadership"]
+  - id: "sec-projects"
+    title: "Selected Projects & Artifacts"
+    kind: "entries"
+    tags: ["systems", "architecture", "engineering"]
+  - id: "sec-education"
+    title: "Education"
+    kind: "entries"
+    tags: ["academic", "unseen university"]
+
+entries:
+  - id: "exp-unseen-prof"
+    section_id: "sec-experience"
+    title: "Egregious Professor of Cruel and Unusual Geography"
+    subtitle: "Unseen University"
+    meta: "Ankh-Morpork | Present"
+    tags: ["operations", "risk management", "logistics", "python", "git"]
+    tech:
+      geography: "Cruel Geography"
+      python: "Python"
+      git: "Git"
+    bullets:
+      - id: "unseen-b1"
+        tags: ["risk management", "operations", "logistics"]
+        tech: ["geography"]
+        text: >-
+          Maintained a 100% personal survival rate across catastrophic thaumic incidents
+          by prioritizing early exit triggers over heroics.
+      - id: "unseen-b2"
+        tags: ["python", "git", "documentation"]
+        tech: ["python", "git"]
+        text: >-
+          Cataloged hazardous terrain and unstable dimensional borders into versioned
+          field advisories with zero mandatory lecture attendance.
+      - id: "unseen-b3"
+        tags: ["languages", "incident response"]
+        tech: ["geography"]
+        text: >-
+          Translated urgent pleas for mercy across 14 Discworld dialects under real-time
+          latency constraints.
+
+  - id: "exp-patrician-envoy"
+    section_id: "sec-experience"
+    title: "Involuntary Special Envoy & Diplomatic Courier"
+    subtitle: "Office of the Patrician"
+    meta: "Agatean Empire & Counterweight Continent | Contract"
+    tags: ["incident response", "logistics", "distributed systems", "rest apis"]
+    tech:
+      transit: "Overland Transit"
+      diplomacy: "Crisis De-escalation"
+    bullets:
+      - id: "envoy-b1"
+        tags: ["incident response", "logistics"]
+        tech: ["transit", "diplomacy"]
+        text: >-
+          Executed unplanned trans-oceanic deployments to the Counterweight Continent
+          and Fourecks with zero advance provisioning.
+      - id: "envoy-b2"
+        tags: ["diplomacy", "risk management"]
+        tech: ["diplomacy"]
+        text: >-
+          Navigated regime transitions, civil unrest, and armed pursuits while keeping
+          critical diplomatic assets intact.
+
+  - id: "proj-luggage-mesh"
+    section_id: "sec-projects"
+    title: "Sapient Pearwood Autonomous Storage (The Luggage)"
+    subtitle: "Self-Relocating Stateful Container"
+    meta: "Multi-Plane | Active Companion"
+    tags: ["distributed systems", "storage", "kubernetes", "docker", "c++"]
+    tech:
+      pearwood: "Sapient Pearwood"
+      k8s: "Kubernetes"
+      cpp: "C++23"
+    bullets:
+      - id: "luggage-b1"
+        tags: ["distributed systems", "storage", "kubernetes"]
+        tech: ["pearwood", "k8s"]
+        text: >-
+          Operated a multi-legged, self-healing storage node capable of tracking its
+          owner across planes, oceans, and hostile firewalls.
+      - id: "luggage-b2"
+        tags: ["c++", "docker", "security"]
+        tech: ["pearwood", "cpp"]
+        text: >-
+          Enforced zero-trust perimeter defense with automatic threat ingestion and
+          freshly laundered linen output.
+
+  - id: "proj-octavo-containment"
+    section_id: "sec-projects"
+    title: "Octavo Eighth Spell Sandbox"
+    subtitle: "In-Memory Legacy Runtime Isolation"
+    meta: "High-Energy Magic Building"
+    tags: ["legacy systems", "security", "c++", "sqlite", "ci/cd"]
+    tech:
+      octavo: "Octavo Runtime"
+      cpp: "C++23"
+      sqlite: "SQLite"
+    bullets:
+      - id: "octavo-b1"
+        tags: ["legacy systems", "security", "c++"]
+        tech: ["octavo", "cpp"]
+        text: >-
+          Hosted a self-modifying ancient spell in isolated cranial memory, preventing
+          unauthorized execution by rival archchancellors.
+      - id: "octavo-b2"
+        tags: ["sqlite", "ci/cd"]
+        tech: ["sqlite"]
+        text: >-
+          Successfully offloaded legacy payload during the Great Spell crisis with zero
+          permanent reality corruption.
+
+  - id: "edu-unseen"
+    section_id: "sec-education"
+    title: "B.Mgc. (Pending — Indefinitely Deferred)"
+    subtitle: "Unseen University"
+    meta: "Ankh-Morpork"
+    tags: ["academic", "unseen university"]
+    tech:
+      wizzardry: "Applied Wizzardry"
+    bullets:
+      - id: "edu-b1"
+        tags: ["academic", "unseen university"]
+        tech: ["wizzardry"]
+        text: >-
+          Completed extensive practical fieldwork in lieu of passing any formal
+          thaumaturgic examinations; self-embroidered hat credentials.

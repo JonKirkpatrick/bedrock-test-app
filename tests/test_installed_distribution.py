@@ -69,7 +69,7 @@ def test_wheel_runs_from_clean_install_outside_checkout(tmp_path):
     )
 
     script_result = _run(
-        [_venv_executable(installed_environment, "bedrock").as_posix(), "--show-paths"],
+        [_venv_executable(installed_environment, "resume-builder").as_posix(), "--show-paths"],
         cwd=run_directory,
         environment=runtime_environment,
     )
@@ -86,12 +86,12 @@ def test_wheel_runs_from_clean_install_outside_checkout(tmp_path):
                 from pathlib import Path
                 from urllib.request import urlopen
 
-                import bedrock
-                from bedrock.config import Settings
-                from bedrock.desktop.launcher import LocalServer
-                from bedrock.paths import AppPaths
+                import resume_builder
+                from resume_builder.config import Settings
+                from resume_builder.desktop.launcher import LocalServer
+                from resume_builder.paths import AppPaths
 
-                installed_package = Path(bedrock.__file__).resolve()
+                installed_package = Path(resume_builder.__file__).resolve()
                 settings = Settings.from_environment()
                 paths = AppPaths.for_app(settings.app_name, settings.app_id)
                 paths.ensure_writable_directories()
@@ -135,9 +135,9 @@ def test_wheel_runs_from_clean_install_outside_checkout(tmp_path):
     result = json.loads(runtime_result.stdout.splitlines()[-1])
     assert Path(result["installed_package"]).is_relative_to(installed_environment)
     assert not Path(result["installed_package"]).is_relative_to(REPOSITORY)
-    assert result["health"] == {"status": "ok", "application": "bedrock-example"}
-    assert "Your desktop application starts here." in result["frontend"]
-    assert "getIdentity" in result["asset"]
+    assert result["health"] == {"status": "ok", "application": "resume-builder"}
+    assert "<title>Resume Builder</title>" in result["frontend"]
+    assert "function bindEvents()" in result["asset"]
     assert result["directories_exist"] is True
     assert all(Path(path).is_relative_to(user_root) for path in result["paths"].values())
     assert result["server_stopped"] == "STOPPED"

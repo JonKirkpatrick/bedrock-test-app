@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23ad381f'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia, serif' font-weight='700' font-size='50' letter-spacing='-5' fill='%23fbfaf6'%3ERB%3C/text%3E%3C/svg%3E"
+    />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Resume Builder</title>
+    <link rel="stylesheet" href="/assets/styles.css" />
+  </head>
+  <body>
+    <nav class="rail" aria-label="Panels">
+      <div class="logo" title="Resume Builder">RB<span>.</span></div>
+      <button class="rail-btn" data-panel="presets" data-tip="Presets & import" aria-label="Presets & import">
+        <span class="rail-icon" aria-hidden="true">◎</span>
+      </button>
+      <button class="rail-btn" data-panel="match" data-tip="Match posting" aria-label="Match posting">
+        <span class="rail-icon" aria-hidden="true">⌕</span>
+      </button>
+      <button class="rail-btn" data-panel="content" data-tip="Content" aria-label="Content">
+        <span class="rail-icon" aria-hidden="true">≡</span>
+      </button>
+      <button class="rail-btn" data-panel="export" data-tip="Export" aria-label="Export">
+        <span class="rail-icon" aria-hidden="true">↗</span>
+      </button>
+    </nav>
+
+    <aside class="panel" id="panel">
+      <div class="panel-inner">
+        <header class="panel-head">
+          <h2 class="panel-title" id="panelTitle">Presets</h2>
+          <button id="collapseButton" class="icon-btn" title="Collapse panel" aria-label="Collapse panel">‹</button>
+        </header>
+
+        <div class="panel-body">
+          <section class="pane" data-pane="presets" hidden>
+            <h3 class="group-title">Presets</h3>
+            <div id="presets" class="preset-list"></div>
+
+            <h3 class="group-title">Import JSON</h3>
+            <label class="field">
+              <textarea id="jsonBox" rows="4" placeholder='{"summary_id":"sum-systems","section_ids":[...],"entry_ids":[...],"bullet_ids":[...]}'></textarea>
+            </label>
+            <button id="applyJsonButton" class="block-btn">Apply JSON & compile</button>
+          </section>
+
+          <section class="pane" data-pane="match" hidden>
+            <label class="field">
+              <span>Job posting</span>
+              <textarea id="postingBox" rows="7" placeholder="Paste the job description to auto-select matching tags…"></textarea>
+            </label>
+            <div class="btn-row">
+              <button id="matchButton" class="primary">Auto-select</button>
+              <button id="gapButton" type="button">Gap report</button>
+            </div>
+
+            <label class="switch-row">
+              <span>Show match scores</span>
+              <span class="switch"><input type="checkbox" id="debugMode" checked /><span class="track"></span></span>
+            </label>
+
+            <div id="gapReport" class="gap-card" hidden>
+              <button id="gapClose" class="gap-close" type="button" aria-label="Close gap report" title="Close">×</button>
+              <div id="gapBody"></div>
+            </div>
+
+            <details id="debugDetails" class="debug-card">
+              <summary>Matcher inspector</summary>
+              <pre id="debugOutput">Run "Auto-select" with match scores on to inspect scores and tokens.</pre>
+            </details>
+
+            <a class="api-link" href="/docs" target="_blank" rel="noopener">API docs ↗</a>
+          </section>
+
+          <section class="pane" data-pane="content" hidden>
+            <h3 class="group-title">Summary</h3>
+            <div id="summaries" class="choice-list"></div>
+
+            <h3 class="group-title">Sections, entries & bullets</h3>
+            <div id="tree"></div>
+          </section>
+
+          <section class="pane" data-pane="export" hidden>
+            <label class="field">
+              <span>Company</span>
+              <input type="text" id="saveCompany" placeholder="Optional → no_company" />
+            </label>
+            <label class="field">
+              <span>File stem</span>
+              <input type="text" id="saveName" value="__DEFAULT_OUTPUT_NAME__" placeholder="Without extension" />
+            </label>
+            <label class="switch-row">
+              <span>Warm paper tint</span>
+              <span class="switch"><input type="checkbox" id="paperTint" checked /><span class="track"></span></span>
+            </label>
+            <button id="saveButton" class="block-btn">Save .tex + .json</button>
+          </section>
+        </div>
+      </div>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div id="status" class="status">Loading bucket…</div>
+        <button id="compileButton" class="primary">Compile PDF</button>
+      </header>
+      <div class="stage">
+        <iframe id="preview" title="Compiled Resume PDF"></iframe>
+      </div>
+    </main>
+
+    <script type="module" src="/assets/app.js"></script>
+  </body>
+</html>

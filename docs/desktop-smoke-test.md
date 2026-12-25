@@ -1,4 +1,4 @@
-# Desktop Integration Smoke Test
+# Resume Builder Desktop Integration Smoke Test
 
 This checklist validates Bedrock's native desktop runtime on Linux and macOS after changes to the launcher, PyWebView integration, or packaging.
 
@@ -21,14 +21,16 @@ A passing suite is a prerequisite, not a substitute for the checks below.
 Launch the desktop application:
 
 ~~~bash
-bedrock
+resume-builder
 ~~~
 
 Verify:
 
 - A native desktop window opens without a traceback or unexpected startup delay.
-- The starter frontend renders completely.
-- The frontend can reach the local API; the starter interface should display the health-request result.
+- The Resume Builder frontend renders completely and loads the fictional starter
+  bucket.
+- The presets, content, and match panes can reach the local API.
+- A LuaLaTeX preview request completes and displays a PDF.
 - The window is usable and can be resized normally.
 - No browser window is opened as a substitute for the native desktop window.
 
@@ -43,7 +45,9 @@ Verify:
 - The application can be launched again immediately.
 - A second launch does not report an address-in-use error or leave an orphaned process.
 
-Inspect the application log under the per-user log directory reported by Bedrock's AppPaths. Confirm there are no unexpected exceptions during ordinary shutdown.
+Inspect the application log under the per-user log directory reported by the
+application's `--show-paths` command. Confirm there are no unexpected
+exceptions during ordinary shutdown.
 
 ## 4. Repeatability
 
