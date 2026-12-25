@@ -1,47 +1,98 @@
-# Resume Builder
+# Resume Builder — Bedrock Migration Case Study
 
-A local desktop resume builder migrated onto the Bedrock application
-foundation. Resume content stays in YAML, job descriptions can drive automatic
-selection, and the browser interface previews LuaLaTeX PDFs and saves LaTeX/JSON
-artifacts.
+This repository is the completed application produced by a real-world migration experiment: taking an existing, somewhat unconventional desktop application and moving it onto **[Bedrock](https://github.com/JonKirkpatrick/bedrock)**, a reusable foundation for Python desktop applications.
 
-The application uses:
+It is both a working application and an engineering record. The purpose was not simply to make the app run. It was to test whether an AI coding agent could inspect two unfamiliar codebases, distinguish application-specific behaviour from reusable desktop infrastructure, and carry out a substantial migration without turning Bedrock into a one-off framework for this particular project.
 
-- **PyWebView** for the native desktop window.
-- **FastAPI + Uvicorn** for the required loopback-only local backend.
-- **HTML, CSS, and JavaScript** for the packaged frontend.
-- **PyYAML** for resume and profile data.
-- **LuaLaTeX + pypdf** for real PDF builds and page counts.
-- Bedrock's package resources, lifecycle, per-user paths, and packaging scripts.
+The experiment is documented in the [Bedrock migration case study](https://github.com/JonKirkpatrick/bedrock/tree/main/docs/migration-case-study).
 
-## Features
+## What this application does
 
-- Select presets or manually choose and reorder summaries, sections, entries,
-  and bullets.
-- Match job-posting text against tags and inspect match scores.
-- Review terms supported in prose, supported only by tags, or missing.
-- Import a plain selection or saved JSON sidecar, with a bucket-fingerprint
-  warning when the source bucket changed.
-- Preview a LuaLaTeX PDF in the browser/native window.
-- Save generated LaTeX and selection metadata, organized by company.
-- Use fictional packaged starter content without copying any private resume data
-  into the repository.
+Resume Builder is a local desktop application for assembling tailored resumes from structured content.
 
-## Requirements
+Resume and profile information are maintained as YAML. The application can use a job description to identify relevant experience, let the user review and refine the selection, and produce a typeset PDF. It also supports saved selections and generated LaTeX/JSON artifacts.
+
+The migrated application includes:
+
+- YAML resume-bucket and profile loading and validation.
+- Job-description matching, tags, aliases, and match-score inspection.
+- Manual selection and ordering of resume content.
+- Presets and JSON selection import/export.
+- Bucket fingerprints to warn when an imported selection refers to changed source content.
+- Gap reporting to help identify where a resume does or does not address a job description.
+- LaTeX-based PDF generation and in-app preview.
+- Saving generated LaTeX and selection metadata.
+
+The repository includes fictional starter content. It does not contain the private resume material used for the owner's local migration validation.
+
+## Why this migration was an interesting test
+
+The original application was not built around a conventional web-service or desktop-GUI architecture. It combines a browser-based interface, a local Python backend, structured YAML content, domain-specific matching logic, and an external LaTeX typesetting workflow inside a native desktop window.
+
+That combination matters. A migration tool cannot safely assume that the application is a standard web app waiting to be wrapped, or that its domain logic belongs in the desktop framework. It has to understand the actual responsibilities and preserve the parts that make the application useful.
+
+The migration brief therefore set a clear architectural boundary:
+
+- **Bedrock owns the recurring desktop infrastructure:** application identity, FastAPI integration, frontend resource handling, local server lifecycle, per-user paths, and packaging.
+- **Resume Builder owns the application:** resume data and schemas, matching and gap analysis, selection workflows, API behaviour, interface, and application-specific dependencies.
+
+The target repository was deliberately kept separate from the Bedrock source repository. Potential template shortcomings were recorded for later evaluation rather than patched opportunistically during the migration.
+
+## What Bedrock provided
+
+The migrated application uses Bedrock's existing mechanisms for:
+
+- Application initialization and identity.
+- FastAPI application construction and route integration.
+- Frontend resource packaging and serving.
+- Native desktop startup and local Uvicorn server lifecycle.
+- Loopback binding, readiness checks, and bounded shutdown.
+- Operating-system-specific per-user configuration, data, cache, and log paths.
+- Python distribution and native packaging workflows.
+
+The migration did not require changes to Bedrock's generic packaging scripts or platform-specific packaging hooks. That is an important result of the experiment: the application could adopt the template's infrastructure while keeping its own domain model and behaviour in its own codebase.
+
+The migration did expose a small number of integration and test-harness issues, which are recorded in the case-study reports rather than hidden or silently worked around.
+
+## Architecture and technologies
+
+- **Python** — application logic and backend.
+- **FastAPI + Uvicorn** — local HTTP API and development server.
+- **PyWebView** — native desktop window.
+- **HTML, CSS, and JavaScript** — user interface.
+- **PyYAML** — structured resume and profile content.
+- **LuaLaTeX** — PDF typesetting.
+- **pypdf** — PDF inspection and page counts.
+- **Bedrock** — reusable desktop application infrastructure.
+
+The application can also be run in a browser during development, while the native desktop application is the intended deployment experience.
+
+## Repository guide
+
+| Document | What it contains |
+| --- | --- |
+| [Architecture](ARCHITECTURE.md) | Application structure, responsibilities, and runtime design. |
+| [Migration brief](MIGRATION_BRIEF.md) | Original assignment, constraints, boundaries, and completion criteria given to the coding agent. |
+| [Migration plan](docs/MIGRATION_PLAN.md) | Reconnaissance findings and planned migration approach. |
+| [Migration log](docs/MIGRATION_LOG.md) | Chronological record of the implementation and decisions. |
+| [Bedrock gap analysis](docs/BEDROCK_GAP_ANALYSIS.md) | Evidence-based assessment of template strengths and friction encountered. |
+| [Validation report](docs/VALIDATION_REPORT.md) | Tests, smoke tests, PDF and packaging checks, and known limitations. |
+| [Desktop smoke test](docs/desktop-smoke-test.md) | Native application smoke-test procedure. |
+
+For the experiment's broader conclusions and execution methodology, see the [Bedrock case-study folder](https://github.com/JonKirkpatrick/bedrock/tree/main/docs/migration-case-study), including its post-mortem, experiment protocol, and agent execution record.
+
+## Run it
+
+### Requirements
 
 - Python 3.11 or later.
-- LuaLaTeX and the TeX packages used by the document
-  (`fontspec`, `geometry`, `xcolor`, `titlesec`, `enumitem`, `hyperref`,
-  `tabularx`).
-- The configured profile fonts, defaulting to Avenir Next and Georgia. The
-  bundled fictional profile uses Latin Modern fonts.
-- Linux native launch: PyWebView's GTK/WebKitGTK host prerequisites and the
-  `pywebview[gtk]` Python extra.
-- macOS native launch: the operating system's Cocoa/WebKit support.
+- LuaLaTeX and the TeX packages used by the document template.
+- The profile fonts configured for the application. The bundled fictional starter profile uses Latin Modern fonts.
+- On Linux, the GTK/WebKitGTK prerequisites required by PyWebView.
 
-## Development setup
+### Install for development
 
-Create and activate a virtual environment, then install the application:
+Create and activate a virtual environment, then install the project and development dependencies:
 
 ```bash
 python -m venv .venv
@@ -49,16 +100,29 @@ source .venv/bin/activate
 python -m pip install -e ".[dev]"
 ```
 
-On Linux, install the GTK/WebKitGTK prerequisites described in Bedrock's
-original development notes, then install PyWebView's GTK extra:
+On Linux, install the required GTK/WebKitGTK system packages and the PyWebView GTK extra:
 
 ```bash
 python -m pip install "pywebview[gtk]"
 ```
 
-## Content and privacy
+### Run the desktop application
 
-The packaged defaults are fictional:
+```bash
+resume-builder
+```
+
+### Run the browser development server
+
+```bash
+uvicorn resume_builder.backend.app:app --host 127.0.0.1 --port 8765 --reload
+```
+
+Then open [http://127.0.0.1:8765/](http://127.0.0.1:8765/).
+
+### Configure your own resume content
+
+The repository contains fictional starter data under:
 
 ```text
 src/resume_builder/resources/examples/starter/
@@ -66,128 +130,35 @@ src/resume_builder/resources/examples/starter/
 └── resume-bucket.yaml
 ```
 
-To use private content, create a directory containing both files. Resolve the
-application's per-user paths:
-
-```bash
-resume-builder --show-paths
-```
-
-Then copy [content.toml.example](content.toml.example) to
-`<Configuration>/content.toml` and set:
+To use your own content, create a directory containing both files and configure the application to use it. One option is to copy `content.toml.example` to the application's configuration directory and set:
 
 ```toml
 [resume]
 content_dir = "/absolute/path/to/private-resume-content"
 ```
 
-Alternatively, set `RESUME_CONTENT_DIR` for a process. Relative environment
-paths are resolved from the current working directory; relative paths in
-`content.toml` are resolved from that file's directory.
-
-The active directory must contain `resume-bucket.yaml` and `profile.yaml`.
-`RESUME_MAIN_FONT` and `RESUME_DISPLAY_FONT` can override the profile fonts.
-Do not commit contact details, job-search records, personal resume content, or
-generated artifacts.
-
-## Run in a browser
-
-From the repository:
+You can find the platform-specific configuration directory with:
 
 ```bash
-uvicorn resume_builder.backend.app:app --host 127.0.0.1 --port 8765 --reload
+resume-builder --show-paths
 ```
 
-Open <http://127.0.0.1:8765/>. This preserves the development workflow while the
-native desktop application remains the primary deployment target.
+Alternatively, set `RESUME_CONTENT_DIR` in the process environment. Keep personal resume data, contact details, job-search records, and generated documents out of version control.
 
-## Run the desktop application
+## Validation and limitations
 
-After installing the project:
+The migration was exercised as an application, not just checked for successful imports. The recorded validation includes automated tests and linting, browser interaction, PDF generation, and a Linux native-package launch outside the source checkout, followed by close and relaunch.
 
-```bash
-resume-builder
-```
+The reports distinguish automated or mocked checks from real end-to-end checks. In particular, the recorded Linux packaging result should not be read as proof of native packaging on every operating system. App-specific macOS migration validation and controlled backend-thread failure supervision were not completed as part of this experiment. LuaLaTeX remains an external system dependency.
 
-The launcher binds Uvicorn to an OS-selected port on `127.0.0.1`, verifies the
-health response and application identity, and starts the PyWebView GUI on the
-main thread. Closing the window performs bounded backend shutdown. A
-second launch uses a new `LocalServer` instance.
+Consult the [validation report](docs/VALIDATION_REPORT.md) for the exact environment, commands, results, and outstanding limitations.
 
-## Using the application
+## What this repository is — and is not
 
-1. Start with a preset or select content manually.
-2. Paste a job description and use **Auto-select**; optionally inspect the score
-   meters and matcher JSON.
-3. Use **Gap report** to review evidence coverage.
-4. Use **Compile PDF** and review the preview. A multi-page result is reported.
-5. Use **Save .tex + .json** to create artifacts organized by company.
-6. Import a selection or sidecar in **Presets & import**. A fingerprint mismatch
-   remains a warning; the selection is still applied.
+This is an experimental migration target and a public engineering case study. It is not presented as a polished, independently maintained resume product, nor as a general-purpose framework. The reusable desktop foundation is [Bedrock](https://github.com/JonKirkpatrick/bedrock); this repository demonstrates one substantial application built on it.
 
-The API includes:
+The central question behind the work was simple:
 
-| Method | Path | Purpose |
-| --- | --- | --- |
-| `GET` | `/api/bucket` | Active validated resume bucket |
-| `POST` | `/api/match` | Select relevant IDs; `?debug=true` adds scores |
-| `GET` | `/api/bucket-fingerprint` | Current bucket fingerprint |
-| `POST` | `/api/gaps` | Resume-coverage gap report |
-| `POST` | `/api/build` | Compile and preview a PDF |
-| `POST` | `/api/save` | Save LaTeX and JSON artifacts |
-| `GET` | `/build/{filename}` | Serve generated PDF preview |
+> Can an AI coding agent take an application with an unusual architecture, understand the boundary between its domain and the template's infrastructure, and migrate it without either reinventing the infrastructure or forcing the application into the wrong shape?
 
-## Writable locations
-
-Bedrock's `AppPaths` resolves operating-system-specific locations:
-
-- Configuration: user config directory.
-- Saved resumes: user data directory / `saved-resumes`.
-- Temporary PDF/LaTeX build cache: user cache directory / `resume-build`.
-- Logs: user log directory / `application.log`.
-
-Generated build files are cleared on normal application shutdown. Saved
-resumes are persistent user data and are never removed by application cleanup.
-
-## Tests
-
-```bash
-python -m pytest -v
-python -m ruff check .
-```
-
-The automated suite validates the reference-derived matching, gaps, ordering,
-fingerprints, saves, mocked PDF builds, packaged resources, lifecycle, wheel
-contents, clean installation, and packaging plans. It does not create a native
-window and does not substitute for real LuaLaTeX or platform packaging checks.
-
-## Build distributions
-
-Build the Python source distribution and wheel:
-
-```bash
-python -m build
-```
-
-Install packaging tooling:
-
-```bash
-python -m pip install -e ".[packaging]"
-```
-
-Dry-run or build the current platform:
-
-```bash
-python scripts/package.py --dry-run
-python scripts/package.py
-```
-
-Expected native outputs are:
-
-- Linux: `dist/linux/resume-builder/`
-- macOS: `dist/macos/Resume Builder.app`
-
-See [ARCHITECTURE.md](ARCHITECTURE.md), the
-[desktop smoke test](docs/desktop-smoke-test.md), and the
-[migration validation report](docs/VALIDATION_REPORT.md) for precise
-guarantees and recorded evidence.
+This repository preserves the application, the migration artifacts, the friction encountered, and the validation evidence so that others can inspect the result and judge for themselves.
