@@ -74,15 +74,22 @@ Do not duplicate Bedrock infrastructure inside the application. Conversely, do n
 
 Keep the browser-based development workflow working if it is supported by the current Bedrock architecture, as well as the native desktop workflow.
 
-### Data and privacy
+### Private migration data (explicitly authorized)
 
-The reference application may contain personal resume material or local configuration. Inspect carefully before copying anything.
+The owner has intentionally copied the real, private YAML assets required for this migration into **`private_migration_artifacts/`** in this repository. This is deliberate: the migrated application must be exercised against the owner's actual Resume-Builder data so its behaviour can be compared meaningfully with the original application.
 
-- Do not commit private personal resume/profile data, contact information, job-search records, credentials, tokens, or machine-specific paths.
-- Preserve or create suitable fictional/example data for reproducible tests and demonstrations.
-- Keep local/private content and generated artifacts out of version control.
-- Review `.gitignore` and configuration defaults rather than assuming the reference application's ignore rules remain sufficient.
-- Never copy secrets or personal data into migration documentation.
+You are authorized to read and use these assets locally for migration, integration, and end-to-end testing. Do not treat their presence as an accidental leak, remove them, replace them with fictional data, or make the application silently fall back to sample data instead. Preserve the directory and its intended availability throughout this exercise.
+
+The repository is private and temporary, but the contents remain confidential:
+
+- Do not copy YAML contents, personal details, contact information, employment history, or other private values into Markdown documentation, commit messages, issue text, test output snapshots, screenshots, logs, or final summaries.
+- Documentation should refer to asset filenames and describe schemas/behaviour without reproducing personal values.
+- Do not create additional tracked copies of the private assets elsewhere in the repository. Keep generated outputs and temporary exports out of version control.
+- Inspect `.gitignore` and the current Git index. The owner has already adjusted and pushed the repository state to accommodate these assets; do not undo that arrangement or accidentally change their tracking status. Ensure newly generated sensitive files remain ignored.
+- Do not transfer these assets to the public Bedrock template repository, external services, or any other repository.
+- Never include credentials, tokens, or unrelated machine-specific configuration in the migration.
+
+Where automated tests need stable, shareable fixtures, use synthetic data. Use the private assets for local end-to-end validation, and report only non-sensitive outcomes (for example, that the real-data workflow completed successfully).
 
 ## Required engineering practices
 
@@ -207,7 +214,7 @@ The task is complete when:
 - Browser/native desktop behaviour and packaging have been exercised to the extent the environment permits.
 - The four required Markdown documents are present, accurate, and useful.
 - The Bedrock gap analysis distinguishes actual template shortcomings from ordinary application integration work and records meaningful successes.
-- No private resume content, credentials, or machine-specific data has been accidentally committed.
+- The authorized assets in `private_migration_artifacts/` remain intact and usable in this private test repository; no private values have been duplicated into documentation, logs, screenshots, or unrelated tracked files, and no assets have been transferred to the public Bedrock repository.
 - A final report summarizes what was migrated, what was verified, what friction was encountered, and what Bedrock changes (if any) should be considered separately.
 
 **The objective is not to prove Bedrock is perfect. The objective is to discover, through a genuine application migration, what Bedrock makes easy, what it makes difficult, and what it should become.**
