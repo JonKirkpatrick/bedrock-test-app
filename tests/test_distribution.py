@@ -180,7 +180,6 @@ def test_distribution_discovers_nested_application_resources(tmp_path):
         entry_point_path = next(
             path for path in wheel_paths if path.endswith(".dist-info/entry_points.txt")
         )
-        assert (
-            "resume-builder = resume_builder.desktop.launcher:main"
-            in wheel.read(entry_point_path).decode("utf-8")
-        )
+        assert "resume-builder = resume_builder.desktop.launcher:main" in wheel.read(
+            entry_point_path
+        ).decode("utf-8")

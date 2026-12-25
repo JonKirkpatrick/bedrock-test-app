@@ -146,12 +146,8 @@ def isolated_env(
     content_dir.mkdir()
     bucket_path = content_dir / "resume-bucket.yaml"
     profile_path = content_dir / "profile.yaml"
-    bucket_path.write_text(
-        yaml.safe_dump(sample_bucket, sort_keys=False), encoding="utf-8"
-    )
-    profile_path.write_text(
-        yaml.safe_dump(sample_profile, sort_keys=False), encoding="utf-8"
-    )
+    bucket_path.write_text(yaml.safe_dump(sample_bucket, sort_keys=False), encoding="utf-8")
+    profile_path.write_text(yaml.safe_dump(sample_profile, sort_keys=False), encoding="utf-8")
 
     for variable, directory in (
         ("XDG_CONFIG_HOME", "config"),
@@ -226,9 +222,7 @@ def test_content_directory_resolution_uses_environment_and_user_config(
     (paths.config / "content.toml").write_text(
         '[resume]\ncontent_dir = "relative-content"\n', encoding="utf-8"
     )
-    assert resolve_content_dir(paths, default) == (
-        paths.config / "relative-content"
-    ).resolve()
+    assert resolve_content_dir(paths, default) == (paths.config / "relative-content").resolve()
 
 
 def test_validate_content_dir_requires_bucket_and_profile(tmp_path: Path):
@@ -275,9 +269,7 @@ def test_render_latex_preserves_order_deduplicates_tech_and_escapes_text(
     assert "!TEX TS-program" not in tex
 
 
-def test_empty_entry_selection_means_all_entries(
-    sample_profile: dict, sample_bucket: dict
-):
+def test_empty_entry_selection_means_all_entries(sample_profile: dict, sample_bucket: dict):
     tex = render_latex(sample_profile, sample_bucket, BuildRequest())
 
     assert "Tactile Sensor Rig" in tex
@@ -312,9 +304,7 @@ def test_matching_uses_aliases_and_debug_scores(client: TestClient):
         ("React/node.js and C#/.NET and CI/CD.", "ci/cd"),
     ],
 )
-def test_matching_preserves_slash_dotted_and_language_tokens(
-    posting: str, token: str
-):
+def test_matching_preserves_slash_dotted_and_language_tokens(posting: str, token: str):
     tokens, _ = posting_index(posting)
 
     assert token in tokens
@@ -327,13 +317,9 @@ def test_tag_hits_handles_phrases_without_partial_word_matches():
     assert tag_hits(["root cause"], tokens, "root causeway") == 0
 
 
-@pytest.mark.parametrize(
-    "field", ["max_entries_per_section", "max_bullets_per_entry"]
-)
+@pytest.mark.parametrize("field", ["max_entries_per_section", "max_bullets_per_entry"])
 def test_matching_rejects_negative_limits(client: TestClient, field: str):
-    response = client.post(
-        "/api/match", json={"posting_text": "C++ engineer", field: -1}
-    )
+    response = client.post("/api/match", json={"posting_text": "C++ engineer", field: -1})
 
     assert response.status_code == 422
 
@@ -361,9 +347,7 @@ def test_gap_report_accepts_extra_terms_and_avoids_partial_words(
     response = client.post(
         "/api/gaps",
         json={
-            "posting_text": (
-                "Terraform and Kotlin for React/node.js; include ASP.NET Core."
-            ),
+            "posting_text": ("Terraform and Kotlin for React/node.js; include ASP.NET Core."),
             "extra_terms": ["Terraform", "Kotlin"],
         },
     )
@@ -424,9 +408,7 @@ def test_company_directory_stays_inside_saved_root(tmp_path: Path):
     assert resolve_company_save_dir(saved, None).name == "no_company"
 
 
-def test_save_resume_writes_user_scoped_sidecar_and_tex(
-    client: TestClient, isolated_env
-):
+def test_save_resume_writes_user_scoped_sidecar_and_tex(client: TestClient, isolated_env):
     response = client.post(
         "/api/save",
         json={
@@ -490,9 +472,7 @@ def test_build_resume_and_serve_pdf_with_mocked_lualatex(
     assert Path(client.app.state.paths.cache).is_relative_to(isolated_env["root"] / "cache")
 
 
-def test_build_resume_reports_lualatex_failure(
-    client: TestClient, monkeypatch: pytest.MonkeyPatch
-):
+def test_build_resume_reports_lualatex_failure(client: TestClient, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(
         rendering.subprocess,
         "run",
@@ -507,9 +487,7 @@ def test_build_resume_reports_lualatex_failure(
     assert "LuaLaTeX failed" in response.json()["detail"]
 
 
-def test_build_cache_is_cleared_on_shutdown(
-    isolated_env, monkeypatch: pytest.MonkeyPatch
-):
+def test_build_cache_is_cleared_on_shutdown(isolated_env, monkeypatch: pytest.MonkeyPatch):
     def fake_run(command, *, capture_output, check, text, timeout):
         tex_path = Path(command[-1])
         _write_mock_pdf(tex_path.with_suffix(".pdf"))

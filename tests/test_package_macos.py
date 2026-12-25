@@ -73,8 +73,7 @@ def test_packager_follows_initialized_package_identity():
     spec = render_spec(config, plan.entry_path)
     assert "collect_all('resume_builder')" in spec
     assert render_entry(config) == (
-        "from resume_builder.desktop.launcher import main\n\n"
-        "raise SystemExit(main())\n"
+        "from resume_builder.desktop.launcher import main\n\nraise SystemExit(main())\n"
     )
     assert "'Resume Builder.app'" in spec
 

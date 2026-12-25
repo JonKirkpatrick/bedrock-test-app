@@ -72,9 +72,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         nonlocal frontend_path, resume_paths
         with resources_directory() as resource_root:
             frontend_path = resource_root / "frontend"
-            content_dir = resolve_content_dir(
-                app_paths, resource_root / "examples" / "starter"
-            )
+            content_dir = resolve_content_dir(app_paths, resource_root / "examples" / "starter")
             resume_paths = ResumePaths(
                 content=content_dir,
                 build=app_paths.cache / "resume-build",
@@ -118,9 +116,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             raise HTTPException(status_code=503, detail="Frontend is not running")
         _, profile = load_resume_content(active_paths())
         html = (frontend_path / "index.html").read_text(encoding="utf-8")
-        return HTMLResponse(
-            html.replace("__DEFAULT_OUTPUT_NAME__", default_output_name(profile))
-        )
+        return HTMLResponse(html.replace("__DEFAULT_OUTPUT_NAME__", default_output_name(profile)))
 
     @app.get("/api/bucket", tags=["resume"])
     def get_bucket() -> dict[str, object]:

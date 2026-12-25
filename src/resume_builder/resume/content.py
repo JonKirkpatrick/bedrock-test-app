@@ -113,9 +113,7 @@ def validate_resume_bucket(bucket: dict[str, Any]) -> None:
         entry_id = str(entry["id"])
         section_id = entry.get("section_id")
         if not isinstance(section_id, str) or section_id not in section_ids:
-            raise ValueError(
-                f"Entry '{entry_id}' references unknown section_id '{section_id}'"
-            )
+            raise ValueError(f"Entry '{entry_id}' references unknown section_id '{section_id}'")
         tech = entry.get("tech", {})
         if not isinstance(tech, dict):
             raise TypeError(f"Entry '{entry_id}' tech must be a mapping")
@@ -134,9 +132,7 @@ def validate_resume_bucket(bucket: dict[str, Any]) -> None:
     for preset_name, preset in presets.items():
         if not isinstance(preset, dict):
             raise TypeError(f"Preset '{preset_name}' must be a mapping")
-        _validate_selection_ids(
-            preset, "summary_id", summary_ids, f"preset '{preset_name}'"
-        )
+        _validate_selection_ids(preset, "summary_id", summary_ids, f"preset '{preset_name}'")
         for field_name, allowed in (
             ("section_ids", section_ids),
             ("entry_ids", entry_ids),
@@ -182,9 +178,7 @@ def _require_id(item: dict[str, Any], kind: str) -> str:
     return item_id
 
 
-def _validate_selection_ids(
-    owner: dict[str, Any], key: str, allowed: set[str], label: str
-) -> None:
+def _validate_selection_ids(owner: dict[str, Any], key: str, allowed: set[str], label: str) -> None:
     value = owner.get(key)
     if value is not None and value not in allowed:
         raise ValueError(f"{label} {key} references unknown id '{value}'")
@@ -244,7 +238,7 @@ def resolve_company_save_dir(saved_dir: Path, company: str | None) -> Path:
 
 def sanitize_slug(value: str | None, fallback: str) -> str:
     """Convert a value into a safe lowercase filename component."""
-    cleaned = __import__("re").sub(
-        r"[^a-zA-Z0-9_-]+", "_", (value or "").strip()
-    ).strip("_").lower()
+    cleaned = (
+        __import__("re").sub(r"[^a-zA-Z0-9_-]+", "_", (value or "").strip()).strip("_").lower()
+    )
     return cleaned or fallback

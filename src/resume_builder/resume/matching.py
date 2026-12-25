@@ -128,9 +128,7 @@ def match_posting(
     for section_index, section in enumerate(bucket.get("sections", [])):
         section_id = section["id"]
         section_tag_hits = tag_hits(section.get("tags"), tokens, text)
-        scored_entries: list[
-            tuple[int, int, dict[str, Any], list[tuple[int, int, str]]]
-        ] = []
+        scored_entries: list[tuple[int, int, dict[str, Any], list[tuple[int, int, str]]]] = []
         for entry_index, entry in enumerate(entries_by_section.get(section_id, [])):
             entry_hits = tag_hits(entry.get("tags"), tokens, text)
             bullet_results: list[tuple[int, int, str]] = []
@@ -139,9 +137,7 @@ def match_posting(
                 bullet_scores[bullet["id"]] = bullet_hits
                 if bullet_hits:
                     bullet_results.append((bullet_hits, bullet_index, bullet["id"]))
-            total = entry_hits + max(
-                (score for score, _, _ in bullet_results), default=0
-            )
+            total = entry_hits + max((score for score, _, _ in bullet_results), default=0)
             entry_scores[entry["id"]] = total
             if total:
                 scored_entries.append((total, entry_index, entry, bullet_results))
@@ -160,8 +156,7 @@ def match_posting(
             selected_entries.append(entry["id"])
             bullet_results = sorted(bullets, key=lambda item: (-item[0], item[1]))
             selected_bullets.extend(
-                bullet_id
-                for _, _, bullet_id in bullet_results[: request.max_bullets_per_entry]
+                bullet_id for _, _, bullet_id in bullet_results[: request.max_bullets_per_entry]
             )
 
         section_score = section_tag_hits + best_entry_score
@@ -219,12 +214,8 @@ def gap_report(bucket: dict[str, Any], request: GapRequest) -> dict[str, Any]:
         if not matches:
             continue
         found.append((min(match.start() for match in matches), label))
-        in_text = any(
-            pattern.search(value) for pattern in patterns for value in text_strings
-        )
-        in_tags = any(
-            pattern.search(value) for pattern in patterns for value in tag_strings
-        )
+        in_text = any(pattern.search(value) for pattern in patterns for value in text_strings)
+        in_tags = any(pattern.search(value) for pattern in patterns for value in tag_strings)
         if in_text:
             supported.add(label)
         elif in_tags:

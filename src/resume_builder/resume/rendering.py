@@ -43,11 +43,7 @@ def tex_escape(text: str | None) -> str:
 def default_output_name(profile: dict[str, Any]) -> str:
     """Derive the default artifact name from the profile contact."""
     contact = profile.get("contact")
-    name = (
-        normalize(str(contact.get("name") or "")).strip()
-        if isinstance(contact, dict)
-        else ""
-    )
+    name = normalize(str(contact.get("name") or "")).strip() if isinstance(contact, dict) else ""
     parts = name.split()
     if not parts:
         return "resume"
@@ -77,11 +73,7 @@ def ordered_bullets(
     requested_ids: list[str],
 ) -> list[dict[str, Any]]:
     """Filter and order entry bullets."""
-    filtered = [
-        bullet
-        for bullet in bullets
-        if not selected_ids or bullet["id"] in selected_ids
-    ]
+    filtered = [bullet for bullet in bullets if not selected_ids or bullet["id"] in selected_ids]
     if not requested_ids:
         return filtered
     rank = {bullet_id: index for index, bullet_id in enumerate(requested_ids)}
@@ -101,9 +93,7 @@ def ordered_entries(
     requested_ids: list[str],
 ) -> list[dict[str, Any]]:
     """Filter and order section entries."""
-    filtered = [
-        entry for entry in entries if not selected_ids or entry["id"] in selected_ids
-    ]
+    filtered = [entry for entry in entries if not selected_ids or entry["id"] in selected_ids]
     if not requested_ids:
         return filtered
     rank = {entry_id: index for index, entry_id in enumerate(requested_ids)}
@@ -117,17 +107,11 @@ def ordered_entries(
     ]
 
 
-def render_latex(
-    profile: dict[str, Any], bucket: dict[str, Any], request: BuildRequest
-) -> str:
+def render_latex(profile: dict[str, Any], bucket: dict[str, Any], request: BuildRequest) -> str:
     """Render a resume selection as a complete LaTeX document."""
     fonts = profile.get("fonts", {})
-    main_font = tex_escape(
-        os.getenv("RESUME_MAIN_FONT") or fonts.get("main") or "Avenir Next"
-    )
-    display_font = tex_escape(
-        os.getenv("RESUME_DISPLAY_FONT") or fonts.get("display") or "Georgia"
-    )
+    main_font = tex_escape(os.getenv("RESUME_MAIN_FONT") or fonts.get("main") or "Avenir Next")
+    display_font = tex_escape(os.getenv("RESUME_DISPLAY_FONT") or fonts.get("display") or "Georgia")
     contact = profile.get("contact", {})
     name = tex_escape(contact.get("name", "Resume Candidate"))
     wordmark_prefix = tex_escape(contact.get("wordmark_prefix", "RC"))
@@ -140,9 +124,7 @@ def render_latex(
 
     top_right_parts = [part for part in [location, phone] if part]
     if email:
-        top_right_parts.append(
-            rf"\href{{mailto:{email}}}{{\color{{jkTeal}}{tex_escape(email)}}}"
-        )
+        top_right_parts.append(rf"\href{{mailto:{email}}}{{\color{{jkTeal}}{tex_escape(email)}}}")
     top_right_line = r" \ \textbar\ ".join(top_right_parts)
     link_parts = [
         rf"\href{{{link['url']}}}{{{tex_escape(link['label'])}}}"
@@ -194,9 +176,7 @@ def render_latex(
                 used_keys: set[str] = set()
                 body_blocks.append("\\begin{itemize}\n")
                 for bullet in bullets:
-                    body_blocks.append(
-                        f"  \\item {tex_escape(bullet.get('text', ''))}\n"
-                    )
+                    body_blocks.append(f"  \\item {tex_escape(bullet.get('text', ''))}\n")
                     used_keys.update(bullet.get("tech") or [])
                 body_blocks.append("\\end{itemize}\n")
                 ordered_keys = [
@@ -207,13 +187,9 @@ def render_latex(
                 labels = [tech_map.get(key, key) for key in ordered_keys]
                 if labels:
                     pills = " ".join(f"\\tech{{{tex_escape(label)}}}" for label in labels)
-                    body_blocks.append(
-                        f"{{\\vspace{{2pt}}\\hspace{{1.15em}}{pills}\\par}}\n"
-                    )
+                    body_blocks.append(f"{{\\vspace{{2pt}}\\hspace{{1.15em}}{pills}\\par}}\n")
 
-    page_color = (
-        r"\pagecolor{jkPaper}" if request.paper_tint else r"% \pagecolor{jkPaper}"
-    )
+    page_color = r"\pagecolor{jkPaper}" if request.paper_tint else r"% \pagecolor{jkPaper}"
     return rf"""\documentclass[10pt,letterpaper]{{article}}
 
 \usepackage[margin=0.62in,top=0.55in,bottom=0.55in]{{geometry}}
