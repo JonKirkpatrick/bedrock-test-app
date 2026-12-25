@@ -1,0 +1,11 @@
+# Authoritative application identity. Updated only by initialization or rebranding.
+
+[application]
+name = "Bedrock Example"
+id = "bedrock-example"
+description = "A desktop application built from the Bedrock template"
+
+[python]
+package = "bedrock"
+distribution = "bedrock-desktop-app"
+executable = "bedrock"

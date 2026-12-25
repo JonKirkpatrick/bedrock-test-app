@@ -1,0 +1,6 @@
+# Origin and metadata format for this Bedrock-derived project.
+# The schema version describes this file; the Bedrock version describes the template baseline.
+
+[bedrock]
+metadata_schema_version = 1
+version = "0.1.0"
