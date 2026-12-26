@@ -550,8 +550,9 @@ UI. The common `python scripts/package.py --archive` workflow produced a
 134 MB one-directory artifact and 53 MB archive without changing generic
 packaging code. The copied artifact launched outside the checkout, loaded its
 packaged frontend and starter data, compiled a real PDF, and shut down normally.
-This result is specific to Ubuntu 26.04 x86-64/glibc 2.43. The macOS half of
-Stage 8 remains unexercised because this validation host is Linux; see
+This Linux result is specific to Ubuntu 26.04 x86-64/glibc 2.43. The macOS
+half was subsequently completed on Apple hardware; the LuaLaTeX discovery fix
+and current status are recorded in the Stage 8 completion note above and in
 `VALIDATION_REPORT.md`.
 
 ### Stage 9 — Harden builds and prepare distribution
