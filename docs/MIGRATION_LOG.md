@@ -133,3 +133,28 @@ Ubuntu 26.04 x86-64/glibc 2.43. macOS was not available.
 **Privacy review.** Wheel and source distribution contained zero
 `private_migration_artifacts` paths, and no private/local/generated paths are
 tracked by git.
+
+
+## 2026-12-26 — macOS native packaging and PDF workflow
+
+**Objective.** Complete the macOS half of Stage 8 by exercising the derived
+Resume Builder application through its packaged native application workflow.
+
+**Completed.** The owner reports that the macOS packaging process is now green,
+including PDF generation from the packaged application. The issue was
+environment-specific LuaLaTeX discovery: the GUI-launched process did not
+inherit the interactive shell's PATH. The renderer now checks
+`RESUME_LUALATEX`, then the process PATH, then the standard MacTeX location
+`/Library/TeX/texbin/lualatex` on macOS, and provides an actionable error if
+none is available. LuaLaTeX remains an external host dependency.
+
+**Change record.** The resolver and its tests were merged through
+[PR #1](https://github.com/JonKirkpatrick/bedrock-test-app/pull/1)
+(merge commit `a6e4eeed13fb112f0efbf806d346701fd11b39427f86b9f8d90f909423b960dc`).
+The merge commit's GitHub Actions CI run completed successfully.
+
+**Stage 8 outcome.** The second application has now been packaged and exercised
+on both Linux and macOS. The Linux result remains scoped to Ubuntu 26.04
+x86-64/glibc 2.43. The macOS OS version, hardware details, and artifact size
+were not recorded here. Controlled backend-thread failure supervision remains
+unverified; this is separate from the packaging exit criteria.
