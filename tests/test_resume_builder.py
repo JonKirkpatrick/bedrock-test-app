@@ -452,6 +452,7 @@ def test_build_resume_and_serve_pdf_with_mocked_lualatex(
             command, returncode=0, stdout="Output written", stderr=""
         )
 
+    monkeypatch.setattr(rendering, "resolve_lualatex", lambda: "lualatex")
     monkeypatch.setattr(rendering.subprocess, "run", fake_run)
     response = client.post(
         "/api/build",
@@ -472,7 +473,54 @@ def test_build_resume_and_serve_pdf_with_mocked_lualatex(
     assert Path(client.app.state.paths.cache).is_relative_to(isolated_env["root"] / "cache")
 
 
+def test_resolve_lualatex_uses_environment_override(monkeypatch: pytest.MonkeyPatch):
+    configured = "/custom/tex/bin/lualatex"
+    monkeypatch.setenv("RESUME_LUALATEX", configured)
+    monkeypatch.setattr(
+        rendering.shutil,
+        "which",
+        lambda command: configured if command == configured else None,
+    )
+
+    assert rendering.resolve_lualatex() == configured
+
+
+def test_resolve_lualatex_uses_path_before_macos_fallback(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.delenv("RESUME_LUALATEX", raising=False)
+    monkeypatch.setattr(rendering.sys, "platform", "darwin")
+    monkeypatch.setattr(
+        rendering.shutil,
+        "which",
+        lambda command: "/opt/homebrew/bin/lualatex" if command == "lualatex" else None,
+    )
+
+    assert rendering.resolve_lualatex() == "/opt/homebrew/bin/lualatex"
+
+
+def test_resolve_lualatex_uses_standard_macos_tex_path(monkeypatch: pytest.MonkeyPatch):
+    macos_path = "/Library/TeX/texbin/lualatex"
+    monkeypatch.delenv("RESUME_LUALATEX", raising=False)
+    monkeypatch.setattr(rendering.sys, "platform", "darwin")
+    monkeypatch.setattr(
+        rendering.shutil,
+        "which",
+        lambda command: macos_path if command == macos_path else None,
+    )
+
+    assert rendering.resolve_lualatex() == macos_path
+
+
+def test_resolve_lualatex_reports_missing_executable(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.delenv("RESUME_LUALATEX", raising=False)
+    monkeypatch.setattr(rendering.sys, "platform", "linux")
+    monkeypatch.setattr(rendering.shutil, "which", lambda _command: None)
+
+    with pytest.raises(rendering.PdfBuildError, match="RESUME_LUALATEX"):
+        rendering.resolve_lualatex()
+
+
 def test_build_resume_reports_lualatex_failure(client: TestClient, monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setattr(rendering, "resolve_lualatex", lambda: "lualatex")
     monkeypatch.setattr(
         rendering.subprocess,
         "run",
@@ -493,6 +541,7 @@ def test_build_cache_is_cleared_on_shutdown(isolated_env, monkeypatch: pytest.Mo
         _write_mock_pdf(tex_path.with_suffix(".pdf"))
         return subprocess.CompletedProcess(command, returncode=0, stdout="", stderr="")
 
+    monkeypatch.setattr(rendering, "resolve_lualatex", lambda: "lualatex")
     monkeypatch.setattr(rendering.subprocess, "run", fake_run)
     app = create_app()
     with TestClient(app) as client:
