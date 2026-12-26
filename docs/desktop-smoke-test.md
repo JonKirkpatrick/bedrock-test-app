@@ -31,8 +31,13 @@ Verify:
   bucket.
 - The presets, content, and match panes can reach the local API.
 - A LuaLaTeX preview request completes and displays a PDF.
+- On macOS, repeat the launch from Finder or the Dock (not only from a shell) and verify PDF generation still works. This checks that LuaLaTeX discovery does not depend on the interactive shell's PATH.
 - The window is usable and can be resized normally.
 - No browser window is opened as a substitute for the native desktop window.
+
+### macOS external-tool resolution
+
+LuaLaTeX is an external host dependency, not part of the packaged application. The renderer checks `RESUME_LUALATEX`, the process `PATH`, and `/Library/TeX/texbin/lualatex` on macOS. If PDF generation fails, inspect the configured executable path and confirm that the TeX distribution is installed.
 
 ## 3. Normal shutdown and relaunch
 
