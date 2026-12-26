@@ -147,9 +147,9 @@ Alternatively, set `RESUME_CONTENT_DIR` in the process environment. Keep persona
 
 ## Validation and limitations
 
-The migration was exercised as an application, not just checked for successful imports. The recorded validation includes automated tests and linting, browser interaction, PDF generation, and a Linux native-package launch outside the source checkout, followed by close and relaunch.
+The migration was exercised as an application, not just checked for successful imports. The recorded validation includes automated tests and linting, browser interaction, PDF generation, and native-package validation on both Linux and macOS. The Linux artifact was launched outside the source checkout, exercised through PDF generation, and closed normally. The macOS application was packaged and its PDF-generation workflow was verified after correcting LuaLaTeX discovery for the packaged GUI launch environment.
 
-The reports distinguish automated or mocked checks from real end-to-end checks. In particular, the recorded Linux packaging result should not be read as proof of native packaging on every operating system. App-specific macOS migration validation and controlled backend-thread failure supervision were not completed as part of this experiment. LuaLaTeX remains an external system dependency.
+The reports distinguish automated or mocked checks from real end-to-end checks. Linux packaging evidence remains specific to the recorded Ubuntu 26.04 x86-64/glibc 2.43 environment; it is not a claim of universal Linux compatibility. Controlled backend-thread failure supervision remains unverified. LuaLaTeX remains an external system dependency and is not bundled with the application.
 
 Consult the [validation report](docs/VALIDATION_REPORT.md) for the exact environment, commands, results, and outstanding limitations.
 
