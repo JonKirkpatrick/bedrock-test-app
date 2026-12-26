@@ -541,6 +541,8 @@ Stage 7 adds `python scripts/package.py` as the ordinary developer-facing comman
 
 **Risk control:** Keep the second application small and purpose-built as a validation fixture. Do not let its domain functionality expand the packaging scope.
 
+**Stage 8 validation completed 2026-12-26:** Resume Builder is the second, meaningfully different application. Its Linux native artifact was built and exercised on Ubuntu 26.04 x86-64/glibc 2.43, including launch outside the checkout, frontend and starter-data loading, real PDF generation, and normal shutdown. The macOS half is now also validated: the derived application was packaged as a native macOS application, and the LuaLaTeX discovery issue encountered when launching the packaged app through the macOS GUI environment was corrected. The resolver now checks the explicit `RESUME_LUALATEX` override, the process PATH, and the standard MacTeX executable location (`/Library/TeX/texbin/lualatex`). The owner reports the macOS packaging and PDF-generation workflow is now green. The fix and resolver tests were merged in [bedrock-test-app PR #1](https://github.com/JonKirkpatrick/bedrock-test-app/pull/1); the merge commit's GitHub Actions CI run completed successfully. No generic Bedrock packaging machinery needed an application-specific modification. These results validate the second application on both target operating systems, but do not establish universal Linux compatibility or complete external-distribution signing/notarization.
+
 **Stage 8 Linux validation completed 2026-12-25 in this repository:** Resume
 Builder is the second, meaningfully different application. It added PyYAML,
 pypdf, two packaged YAML resources, a larger domain/backend, and a full browser
