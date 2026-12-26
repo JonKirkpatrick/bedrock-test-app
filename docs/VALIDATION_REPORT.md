@@ -1,7 +1,7 @@
 # Resume-Builder Migration Validation Report
 
-Status: migration complete on the available Linux host. macOS and controlled
-backend-failure supervision remain unverified.
+Status: migration and native packaging validated on Linux and macOS within the
+recorded test scope. Controlled backend-failure supervision remains unverified.
 
 ## Environment
 
@@ -137,10 +137,34 @@ modified to achieve this result.
 - `content.ini`, `content.toml`, `local/`, `saved_resumes/`, and generated
   build paths are ignored.
 
+## Native macOS packaging
+
+The owner subsequently completed the macOS half of the derived-application
+packaging check on Apple hardware. The Resume Builder application was packaged
+as a native macOS application and exercised through its PDF-generation
+workflow.
+
+The first packaged GUI launch exposed an environment difference: the
+interactive shell's `PATH` was not available to the app, so the renderer could
+not locate the externally installed LuaLaTeX executable. The application now
+resolves LuaLaTeX in this order:
+
+1. The explicit `RESUME_LUALATEX` environment override.
+2. `lualatex` on the process `PATH`.
+3. The standard MacTeX path, `/Library/TeX/texbin/lualatex`, on macOS.
+
+If none is available, the application reports an actionable error. LuaLaTeX
+remains a host dependency; TeX Live is not bundled. The owner reports that the
+packaged macOS PDF workflow is now green.
+
+The resolver change and tests were merged in
+[PR #1](https://github.com/JonKirkpatrick/bedrock-test-app/pull/1). The merge
+commit's GitHub Actions CI run completed successfully. Exact macOS OS, hardware,
+and artifact-size details were not recorded in this report and are therefore
+not asserted here.
+
 ## Pending validation
 
-- macOS development, native `.app`, and artifact smoke tests (not available on
-  this Linux host).
 - Controlled backend-thread termination and monitor-driven window destruction
   on real GUI toolkits.
 - Portability to Linux distributions/glibc versions outside the explicitly
