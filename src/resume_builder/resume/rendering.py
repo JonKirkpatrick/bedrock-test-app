@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import os
 import re
+import shutil
 import subprocess
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -278,12 +280,39 @@ def render_latex(profile: dict[str, Any], bucket: dict[str, Any], request: Build
 """
 
 
+def resolve_lualatex() -> str:
+    """Locate LuaLaTeX in the current environment or standard macOS TeX location."""
+    configured = os.getenv("RESUME_LUALATEX")
+    if configured:
+        executable = shutil.which(configured)
+        if executable:
+            return executable
+        raise PdfBuildError(
+            f"RESUME_LUALATEX is set to {configured!r}, but that executable was not found"
+        )
+
+    executable = shutil.which("lualatex")
+    if executable:
+        return executable
+
+    if sys.platform == "darwin":
+        executable = shutil.which("/Library/TeX/texbin/lualatex")
+        if executable:
+            return executable
+
+    raise PdfBuildError(
+        "LuaLaTeX is not installed or could not be found. Install a TeX distribution "
+        "or set RESUME_LUALATEX to the lualatex executable."
+    )
+
+
 def compile_pdf(tex_path: Path, build_dir: Path, timeout: float = 30) -> tuple[Path, int]:
     """Compile one TeX source with LuaLaTeX and return its PDF and page count."""
+    executable = resolve_lualatex()
     try:
         process = subprocess.run(
             [
-                "lualatex",
+                executable,
                 "-interaction=nonstopmode",
                 "-halt-on-error",
                 f"-output-directory={build_dir}",
