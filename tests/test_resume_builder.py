@@ -452,6 +452,7 @@ def test_build_resume_and_serve_pdf_with_mocked_lualatex(
             command, returncode=0, stdout="Output written", stderr=""
         )
 
+    monkeypatch.setattr(rendering, "resolve_lualatex", lambda: "lualatex")
     monkeypatch.setattr(rendering.subprocess, "run", fake_run)
     response = client.post(
         "/api/build",
@@ -519,6 +520,7 @@ def test_resolve_lualatex_reports_missing_executable(monkeypatch: pytest.MonkeyP
 
 
 def test_build_resume_reports_lualatex_failure(client: TestClient, monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setattr(rendering, "resolve_lualatex", lambda: "lualatex")
     monkeypatch.setattr(
         rendering.subprocess,
         "run",
@@ -539,6 +541,7 @@ def test_build_cache_is_cleared_on_shutdown(isolated_env, monkeypatch: pytest.Mo
         _write_mock_pdf(tex_path.with_suffix(".pdf"))
         return subprocess.CompletedProcess(command, returncode=0, stdout="", stderr="")
 
+    monkeypatch.setattr(rendering, "resolve_lualatex", lambda: "lualatex")
     monkeypatch.setattr(rendering.subprocess, "run", fake_run)
     app = create_app()
     with TestClient(app) as client:
